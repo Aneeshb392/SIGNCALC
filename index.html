@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SignCalc Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d12;--surface:#16161f;--surface2:#1e1e2a;--surface3:#252534;
+  --border:#2e2e3e;--border2:#3a3a4e;
+  --text:#f0f0f8;--text2:#9898b8;--text3:#5a5a7a;
+  --amber:#f5a623;--amber2:#ffcc70;--amber3:#7a4e00;
+  --teal:#00d4aa;--teal2:#00ffcc;--teal3:#003d30;
+  --coral:#ff6b6b;--coral2:#ffaaaa;
+  --blue:#4f8ef7;--blue2:#a0c4ff;
+  --green:#5ddb8c;
+  --radius:10px;--radius-sm:6px;--radius-lg:14px;
+}
+body{background:var(--bg);font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:var(--text);font-size:13px;overflow-x:hidden;}
+.app{display:flex;flex-direction:column;min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.logo-mark{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,var(--amber),var(--amber2));display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-text{font-size:15px;font-weight:800;letter-spacing:-0.5px;}
+.logo-text span{color:var(--amber);}
+.badge{margin-left:auto;background:var(--surface3);border:1px solid var(--border2);color:var(--text2);font-size:10px;padding:2px 8px;border-radius:20px;}
+
+/* TABS */
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 10px;gap:2px;}
+.tab{padding:9px 12px;font-size:11px;font-weight:600;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:5px;letter-spacing:.03em;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+
+/* MAIN */
+.main{flex:1;padding:14px;overflow-y:auto;}
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+.card-title{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:12px;letter-spacing:.05em;display:flex;align-items:center;gap:6px;text-transform:uppercase;}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr;}
+.form-row.cols1{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+label{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--text2);text-transform:uppercase;}
+input[type=number],input[type=text],select{
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+  border-radius:var(--radius-sm);padding:7px 9px;font-size:12px;outline:none;
+  transition:border .2s;width:100%;font-family:inherit;
+}
+input:focus,select:focus{border-color:var(--amber);}
+select option{background:var(--surface2);}
+
+/* TOGGLE */
+.toggle-group{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.toggle-btn{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:inherit;transition:all .15s;}
+.toggle-btn.active{background:var(--amber);color:#1a0e00;border-color:var(--amber);}
+
+/* SLIDER */
+.slider-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.slider-row label{font-size:10px;color:var(--text2);letter-spacing:.05em;text-transform:uppercase;min-width:110px;flex-shrink:0;}
+input[type=range]{flex:1;appearance:none;height:3px;background:var(--surface3);border-radius:2px;outline:none;border:none;padding:0;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--amber);cursor:pointer;box-shadow:0 0 0 3px var(--amber3);}
+.slider-val{font-size:11px;font-family:'Courier New',monospace;color:var(--amber);min-width:44px;text-align:right;}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.stat-grid.cols4{grid-template-columns:repeat(4,1fr);}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;}
+.stat-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.stat-value{font-size:18px;font-weight:800;font-family:'Courier New',monospace;}
+.stat-unit{font-size:10px;color:var(--text2);margin-top:2px;font-family:'Courier New',monospace;}
+.amber{color:var(--amber);}.teal{color:var(--teal);}.coral{color:var(--coral);}.blue{color:var(--blue);}.green{color:var(--green);}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.btn-primary{background:var(--amber);color:#1a0e00;}
+.btn-primary:hover{background:var(--amber2);}
+.btn-teal{background:var(--teal3);color:var(--teal2);border:1px solid var(--teal);}
+.btn-teal:hover{background:var(--teal);color:#001a12;}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-outline:hover{border-color:var(--amber);color:var(--amber);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+
+/* LETTER GRID */
+.letter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:7px;margin-top:8px;}
+.letter-cell{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 5px;text-align:center;}
+.letter-char{font-size:22px;font-weight:800;color:var(--amber);}
+.letter-leds{font-size:10px;font-family:'Courier New',monospace;color:var(--text2);margin-top:3px;}
+.letter-leds strong{color:var(--teal);font-size:11px;}
+
+/* PERIMETER VIZ */
+.perimeter-viz{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;margin-top:10px;}
+
+/* RATE TABLE */
+.rate-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;}
+.rate-table th{text-align:left;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:6px 8px;border-bottom:1px solid var(--border);}
+.rate-table td{padding:8px 8px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+.rate-table tr:last-child td{border-bottom:none;}
+.rate-table .highlight td{background:rgba(245,166,35,.04);}
+.rate-table .total-row td{font-weight:700;color:var(--amber);font-size:13px;}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;}
+.tag-amber{background:rgba(245,166,35,.15);color:var(--amber);}
+.tag-teal{background:rgba(0,212,170,.12);color:var(--teal);}
+.tag-coral{background:rgba(255,107,107,.12);color:var(--coral);}
+
+/* SUMMARY BAR */
+.summary-bar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border2);padding:10px 14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.sum-item{display:flex;flex-direction:column;}
+.sum-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+.sum-val{font-size:13px;font-weight:800;font-family:'Courier New',monospace;color:var(--amber);}
+
+/* CORELDRAW INTEGRATION PANEL */
+.cdr-panel{background:rgba(0,212,170,.06);border:1px solid var(--teal3);border-radius:var(--radius);padding:12px;margin-bottom:12px;}
+.cdr-panel p{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:8px;}
+
+/* INFO BOX */
+.info-box{background:var(--surface2);border-left:3px solid var(--amber);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:10px 12px;margin-bottom:10px;font-size:11px;color:var(--text2);line-height:1.6;}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:12px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="logo-mark">💡</div>
+    <div class="logo-text">Sign<span>Calc</span> Pro</div>
+    <span class="badge">CorelDRAW</span>
+  </header>
+
+  <nav class="tabs">
+    <div class="tab active" onclick="switchTab('perimeter')" id="tab-perimeter">📐 Perimeter</div>
+    <div class="tab" onclick="switchTab('led')" id="tab-led">💡 LED/Letter</div>
+    <div class="tab" onclick="switchTab('rate')" id="tab-rate">💰 Rate Calc</div>
+    <div class="tab" onclick="switchTab('cdr')" id="tab-cdr">🔗 CorelDRAW</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ═══════════════════════════════════════
+         PANEL 1 – PERIMETER & SQFT
+    ═══════════════════════════════════════ -->
+    <div class="panel active" id="panel-perimeter">
+
+      <div class="card">
+        <div class="card-title">📏 Sign Shape</div>
+        <div class="toggle-group" id="shape-toggle">
+          <button class="toggle-btn active" onclick="setShape('rect')">Rectangle</button>
+          <button class="toggle-btn" onclick="setShape('circle')">Circle</button>
+          <button class="toggle-btn" onclick="setShape('custom')">Custom</button>
+        </div>
+
+        <div id="rect-inputs">
+          <div class="form-row cols3">
+            <div class="form-group">
+              <label>Width</label>
+              <input type="number" id="p-width" value="48" min="1" oninput="calcPerimeter()"/>
+            </div>
+            <div class="form-group">
+              <label>Height</label>
+              <input type="number" id="p-height" value="24" min="1" oninput="calcPerimeter()"/>
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select id="p-unit" onchange="calcPerimeter()">
+                <option value="in">Inches</option>
+                <option value="ft">Feet</option>
+                <option value="cm">CM</option>
+                <option value="mm">MM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="p-qty" value="1" min="1" oninput="calcPerimeter()"/>
+            </div>
+            <div class="form-group">
+              <label>Border Trim (in)</label>
+              <input type="number" id="p-trim" value="0" min="0" step="0.5" oninput="calcPerimeter()"/>
+            </div>
+          </div>
+        </div>
+
+        <div id="circle-inputs" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Diameter</label>
+              <input type="number" id="p-diam" value="36" min="1" oninput="calcPerimeter()"/>
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select id="p-unit-circ" onchange="calcPerimeter()">
+                <option value="in">Inches</option>
+                <option value="ft">Feet</option>
+                <option value="cm">CM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="p-qty-circ" value="1" min="1" oninput="calcPerimeter()"/>
+            </div>
+          </div>
+        </div>
+
+        <div id="custom-inputs" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Custom Perimeter (ft)</label>
+              <input type="number" id="p-custom" value="12" min="0.1" step="0.1" oninput="calcPerimeter()"/>
+            </div>
+            <div class="form-group">
+              <label>Custom Area (sqft)</label>
+              <input type="number" id="p-custom-area" value="8" min="0.1" step="0.1" oninput="calcPerimeter()"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" id="p-qty-custom" value="1" min="1" oninput="calcPerimeter()"/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👁 Visual Preview</div>
+        <div class="perimeter-viz">
+          <svg id="shape-preview" width="260" height="140" viewBox="0 0 260 140" style="display:block;margin:0 auto;"></svg>
+          <div id="dim-label" style="font-size:11px;color:var(--text2);margin-top:6px;font-family:'Courier New',monospace;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Results</div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Perimeter</div><div class="stat-value amber" id="r-perim">—</div><div class="stat-unit" id="r-perim-unit">ft</div></div>
+          <div class="stat"><div class="stat-label">Area</div><div class="stat-value teal" id="r-sqft">—</div><div class="stat-unit">sq ft</div></div>
+          <div class="stat"><div class="stat-label">Total Perim × Qty</div><div class="stat-value blue" id="r-total-perim">—</div><div class="stat-unit">ft</div></div>
+          <div class="stat"><div class="stat-label">Total Area × Qty</div><div class="stat-value coral" id="r-total-sqft">—</div><div class="stat-unit">sq ft</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         PANEL 2 – LED PER LETTER
+    ═══════════════════════════════════════ -->
+    <div class="panel" id="panel-led">
+
+      <div class="card">
+        <div class="card-title">🔤 Sign Text &amp; Settings</div>
+        <div class="form-row cols1">
+          <div class="form-group">
+            <label>Sign Text</label>
+            <input type="text" id="led-text" value="NEON SIGNS" placeholder="Type your sign text..." oninput="calcLED()"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Letter Height (in)</label>
+            <input type="number" id="led-height" value="6" min="1" oninput="calcLED()"/>
+          </div>
+          <div class="form-group">
+            <label>LED Density</label>
+            <select id="led-density" onchange="calcLED()">
+              <option value="30">30/ft Economy</option>
+              <option value="60" selected>60/ft Standard</option>
+              <option value="96">96/ft High</option>
+              <option value="144">144/ft Ultra</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stroke Width (in)</label>
+            <input type="number" id="led-stroke" value="2" min="0.5" step="0.5" oninput="calcLED()"/>
+          </div>
+          <div class="form-group">
+            <label>Channel Type</label>
+            <select id="led-channel" onchange="calcLED()">
+              <option value="open">Open Face</option>
+              <option value="flush" selected>Flush Mount</option>
+              <option value="halo">Halo Lit</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔢 Per Letter Breakdown</div>
+        <div id="letter-breakdown" class="letter-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Totals</div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Letters</div><div class="stat-value amber" id="led-total-letters">—</div></div>
+          <div class="stat"><div class="stat-label">Total LEDs</div><div class="stat-value teal" id="led-total-leds">—</div></div>
+          <div class="stat"><div class="stat-label">Strip (ft)</div><div class="stat-value blue" id="led-total-strip">—</div></div>
+          <div class="stat"><div class="stat-label">Wattage (est.)</div><div class="stat-value coral" id="led-watt">—</div><div class="stat-unit">W</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         PANEL 3 – RATE CALCULATOR
+    ═══════════════════════════════════════ -->
+    <div class="panel" id="panel-rate">
+
+      <div class="card">
+        <div class="card-title">📦 Material Costs</div>
+        <div class="slider-row">
+          <label>LED Strip (₹/ft)</label>
+          <input type="range" id="r-led-cost" min="5" max="500" value="80" step="5" oninput="calcRate()"/>
+          <span class="slider-val" id="r-led-cost-val">₹80</span>
+        </div>
+        <div class="slider-row">
+          <label>Acrylic (₹/sqft)</label>
+          <input type="range" id="r-acrylic" min="10" max="2000" value="350" step="10" oninput="calcRate()"/>
+          <span class="slider-val" id="r-acrylic-val">₹350</span>
+        </div>
+        <div class="slider-row">
+          <label>Al. Channel (₹/ft)</label>
+          <input type="range" id="r-channel" min="10" max="800" value="200" step="10" oninput="calcRate()"/>
+          <span class="slider-val" id="r-channel-val">₹200</span>
+        </div>
+        <div class="slider-row">
+          <label>Power Supply</label>
+          <input type="range" id="r-psu" min="100" max="5000" value="1200" step="50" oninput="calcRate()"/>
+          <span class="slider-val" id="r-psu-val">₹1200</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔧 Labour &amp; Overhead</div>
+        <div class="slider-row">
+          <label>Labour (₹/hr)</label>
+          <input type="range" id="r-labour" min="50" max="3000" value="400" step="50" oninput="calcRate()"/>
+          <span class="slider-val" id="r-labour-val">₹400</span>
+        </div>
+        <div class="slider-row">
+          <label>Est. Hours</label>
+          <input type="range" id="r-hours" min="1" max="80" value="8" step="0.5" oninput="calcRate()"/>
+          <span class="slider-val" id="r-hours-val">8 h</span>
+        </div>
+        <div class="slider-row">
+          <label>Installation</label>
+          <input type="range" id="r-install" min="0" max="10000" value="2000" step="100" oninput="calcRate()"/>
+          <span class="slider-val" id="r-install-val">₹2000</span>
+        </div>
+        <div class="slider-row">
+          <label>Overhead (%)</label>
+          <input type="range" id="r-overhead" min="0" max="50" value="15" step="1" oninput="calcRate()"/>
+          <span class="slider-val" id="r-overhead-val">15%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💹 Pricing Strategy</div>
+        <div class="slider-row">
+          <label>Profit Margin (%)</label>
+          <input type="range" id="r-margin" min="5" max="70" value="35" step="1" oninput="calcRate()"/>
+          <span class="slider-val" id="r-margin-val">35%</span>
+        </div>
+        <div class="slider-row">
+          <label>GST (%)</label>
+          <input type="range" id="r-tax" min="0" max="30" value="18" step="0.5" oninput="calcRate()"/>
+          <span class="slider-val" id="r-tax-val">18%</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Currency</label>
+            <select id="r-currency" onchange="calcRate()">
+              <option value="₹" selected>INR (₹)</option>
+              <option value="$">USD ($)</option>
+              <option value="€">EUR (€)</option>
+              <option value="£">GBP (£)</option>
+              <option value="AED">AED</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sign Qty</label>
+            <input type="number" id="r-sign-qty" value="1" min="1" oninput="calcRate()"/>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-teal" onclick="autoFill()">🔄 Pull from Perimeter &amp; LED</button>
+        </div>
+        <div id="autofill-status" style="font-size:10px;color:var(--text3);margin-top:6px;font-family:'Courier New',monospace;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Cost Breakdown</div>
+        <table class="rate-table">
+          <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th style="text-align:right">Amount</th></tr></thead>
+          <tbody id="rate-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💰 Quote Summary</div>
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Cost Price</div><div class="stat-value amber" id="q-cost">—</div></div>
+          <div class="stat"><div class="stat-label">Selling Price</div><div class="stat-value teal" id="q-sell">—</div></div>
+          <div class="stat"><div class="stat-label">Profit</div><div class="stat-value green" id="q-profit">—</div></div>
+          <div class="stat"><div class="stat-label">Grand Total</div><div class="stat-value coral" id="q-total">—</div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="exportQuote()">📄 Export Quote (TXT)</button>
+          <button class="btn btn-outline" onclick="printQuote()">🖨 Print</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         PANEL 4 – CORELDRAW INTEGRATION
+    ═══════════════════════════════════════ -->
+    <div class="panel" id="panel-cdr">
+
+      <div class="info-box">
+        ℹ️ These buttons communicate with CorelDRAW via VBA. Make sure the <strong>SignCalcPro.gms</strong> macro file is loaded in <em>Tools → Macros → Macro Manager</em>.
+      </div>
+
+      <div class="card">
+        <div class="card-title">📐 Read from CorelDRAW</div>
+        <p style="font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Select one or more objects in CorelDRAW, then click to read their dimensions directly into the calculator.</p>
+        <div class="btn-row">
+          <button class="btn btn-teal" onclick="readFromCDR()">📥 Read Selected Object(s)</button>
+          <button class="btn btn-outline" onclick="readAllObjects()">📋 Read All Objects</button>
+        </div>
+        <div id="cdr-read-status" style="font-size:10px;color:var(--text3);margin-top:8px;font-family:'Courier New',monospace;min-height:16px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✏️ Annotate in CorelDRAW</div>
+        <p style="font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Place calculated values as text annotations directly on the CorelDRAW canvas.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Annotation Layer</label>
+            <select id="cdr-layer">
+              <option value="Dimensions">Dimensions</option>
+              <option value="Notes">Notes</option>
+              <option value="Costing">Costing</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Font Size (pt)</label>
+            <input type="number" id="cdr-font-size" value="12" min="6" max="72"/>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="annotateCDR('perimeter')">📏 Add Perimeter Label</button>
+          <button class="btn btn-primary" onclick="annotateCDR('sqft')">📦 Add Sqft Label</button>
+          <button class="btn btn-primary" onclick="annotateCDR('leds')">💡 Add LED Count</button>
+          <button class="btn btn-primary" onclick="annotateCDR('quote')">💰 Add Quote Total</button>
+        </div>
+        <div id="cdr-annotate-status" style="font-size:10px;color:var(--text3);margin-top:8px;font-family:'Courier New',monospace;min-height:16px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Object Report</div>
+        <p style="font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.6;">Generate a full material + cost report for all objects on the active page.</p>
+        <div class="btn-row">
+          <button class="btn btn-teal" onclick="generateReport()">📑 Generate Page Report</button>
+          <button class="btn btn-outline" onclick="exportCSV()">📊 Export as CSV</button>
+        </div>
+        <div id="cdr-report-area" style="display:none;margin-top:10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;font-size:10px;font-family:'Courier New',monospace;color:var(--text2);white-space:pre-wrap;max-height:200px;overflow-y:auto;"></div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="sum-item"><span class="sum-label">Area</span><span class="sum-val" id="sb-area">— sqft</span></div>
+    <div class="sum-item"><span class="sum-label">Perim</span><span class="sum-val" id="sb-perim">— ft</span></div>
+    <div class="sum-item"><span class="sum-label">LEDs</span><span class="sum-val" id="sb-leds">—</span></div>
+    <div class="sum-item"><span class="sum-label">Total</span><span class="sum-val" id="sb-quote">—</span></div>
+  </div>
+
+</div>
+
+<script>
+// ── SHARED STATE ──
+var state={shape:'rect',perimFt:0,sqft:0,totalPerimFt:0,totalSqft:0,totalLeds:0,totalStripFt:0,currency:'₹',grandTotal:0};
+
+function switchTab(id){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+function setShape(s){
+  state.shape=s;
+  var btns=document.querySelectorAll('#shape-toggle .toggle-btn');
+  var shapes=['rect','circle','custom'];
+  btns.forEach(function(b,i){b.classList.toggle('active',shapes[i]===s);});
+  document.getElementById('rect-inputs').style.display=s==='rect'?'':'none';
+  document.getElementById('circle-inputs').style.display=s==='circle'?'':'none';
+  document.getElementById('custom-inputs').style.display=s==='custom'?'':'none';
+  calcPerimeter();
+}
+
+function toFeet(v,unit){
+  if(unit==='in') return v/12;
+  if(unit==='cm') return v/30.48;
+  if(unit==='mm') return v/304.8;
+  return v;
+}
+
+function calcPerimeter(){
+  var perim=0,area=0,qty=1,label='';
+  var s=state.shape;
+  if(s==='rect'){
+    var w=parseFloat(document.getElementById('p-width').value)||0;
+    var h=parseFloat(document.getElementById('p-height').value)||0;
+    var unit=document.getElementById('p-unit').value;
+    var trim=parseFloat(document.getElementById('p-trim').value)||0;
+    qty=parseInt(document.getElementById('p-qty').value)||1;
+    var wf=toFeet(w,unit),hf=toFeet(h,unit);
+    var trimFt=toFeet(trim,'in');
+    perim=2*(wf+hf)+2*trimFt*4;
+    area=wf*hf;
+    label=w+' × '+h+' '+unit+(trim?' (+'+trim+'" trim)':'');
+    drawRect(wf,hf);
+  } else if(s==='circle'){
+    var d=parseFloat(document.getElementById('p-diam').value)||0;
+    var unitC=document.getElementById('p-unit-circ').value;
+    qty=parseInt(document.getElementById('p-qty-circ').value)||1;
+    var df=toFeet(d,unitC);
+    perim=Math.PI*df; area=Math.PI*(df/2)*(df/2);
+    label='Ø '+d+' '+unitC;
+    drawCircle(df);
+  } else {
+    perim=parseFloat(document.getElementById('p-custom').value)||0;
+    area=parseFloat(document.getElementById('p-custom-area').value)||0;
+    qty=parseInt(document.getElementById('p-qty-custom').value)||1;
+    label='Custom shape';
+    drawCustom();
+  }
+  state.perimFt=perim; state.sqft=area;
+  state.totalPerimFt=perim*qty; state.totalSqft=area*qty;
+  document.getElementById('r-perim').textContent=perim.toFixed(2);
+  document.getElementById('r-sqft').textContent=area.toFixed(2);
+  document.getElementById('r-total-perim').textContent=(perim*qty).toFixed(2);
+  document.getElementById('r-total-sqft').textContent=(area*qty).toFixed(2);
+  document.getElementById('dim-label').textContent=label;
+  updateSummaryBar();
+}
+
+function drawRect(w,h){
+  var svg=document.getElementById('shape-preview');
+  var maxW=220,maxH=110;
+  var scale=Math.min(maxW/Math.max(w,0.1),maxH/Math.max(h,0.1),35);
+  var sw=Math.round(w*scale),sh=Math.round(h*scale);
+  var ox=(260-sw)/2,oy=(140-sh)/2;
+  svg.innerHTML='<rect x="'+ox+'" y="'+oy+'" width="'+sw+'" height="'+sh+'" fill="none" stroke="#f5a623" stroke-width="2" stroke-dasharray="5 3" rx="2"/>'+
+    '<text x="'+(ox+sw/2)+'" y="'+(oy-6)+'" text-anchor="middle" font-size="10" fill="#9898b8" font-family="Courier New">'+w.toFixed(1)+' ft</text>'+
+    '<text x="'+(ox+sw+5)+'" y="'+(oy+sh/2+4)+'" text-anchor="start" font-size="10" fill="#9898b8" font-family="Courier New">'+h.toFixed(1)+' ft</text>'+
+    '<text x="'+(ox+sw/2)+'" y="'+(oy+sh/2+5)+'" text-anchor="middle" font-size="12" fill="#00d4aa" font-family="Courier New">'+(w*h).toFixed(2)+' sqft</text>';
+}
+function drawCircle(d){
+  var svg=document.getElementById('shape-preview');
+  var r=Math.min(d*15,60);
+  svg.innerHTML='<circle cx="130" cy="70" r="'+r+'" fill="none" stroke="#f5a623" stroke-width="2" stroke-dasharray="5 3"/>'+
+    '<text x="130" y="75" text-anchor="middle" font-size="12" fill="#00d4aa" font-family="Courier New">'+(Math.PI*(d/2)*(d/2)).toFixed(2)+' sqft</text>'+
+    '<text x="130" y="'+(70+r+14)+'" text-anchor="middle" font-size="10" fill="#9898b8" font-family="Courier New">Ø '+d.toFixed(2)+' ft</text>';
+}
+function drawCustom(){
+  var svg=document.getElementById('shape-preview');
+  svg.innerHTML='<polygon points="130,20 220,65 200,120 60,120 40,65" fill="none" stroke="#f5a623" stroke-width="2" stroke-dasharray="5 3"/>'+
+    '<text x="130" y="78" text-anchor="middle" font-size="11" fill="#00d4aa" font-family="Courier New">Custom Shape</text>';
+}
+
+// ── LED ──
+var LETTER_PERIM={A:2.8,B:2.5,C:1.8,D:2.3,E:2.2,F:1.8,G:2.1,H:2.3,I:1.0,J:1.6,K:2.3,L:1.7,M:3.0,N:2.6,O:2.2,P:2.0,Q:2.3,R:2.3,S:2.1,T:1.8,U:2.0,V:2.2,W:3.0,X:2.5,Y:2.2,Z:2.2,'0':2.2,'1':1.2,'2':2.0,'3':2.0,'4':2.0,'5':2.0,'6':2.1,'7':1.6,'8':2.4,'9':2.1,' ':0};
+function calcLED(){
+  var text=document.getElementById('led-text').value||'';
+  var h=parseFloat(document.getElementById('led-height').value)||6;
+  var density=parseInt(document.getElementById('led-density').value)||60;
+  var stroke=parseFloat(document.getElementById('led-stroke').value)||2;
+  var grid=document.getElementById('letter-breakdown');
+  grid.innerHTML='';
+  var totalLeds=0,totalStrip=0;
+  var chars=text.split('');
+  chars.forEach(function(ch){
+    if(ch===' '){
+      var cell=document.createElement('div');
+      cell.className='letter-cell';
+      cell.innerHTML='<div class="letter-char" style="opacity:0.2">_</div><div class="letter-leds" style="color:var(--text3)">space</div>';
+      grid.appendChild(cell);
+      return;
+    }
+    var base=LETTER_PERIM[ch.toUpperCase()]||2.0;
+    var perimRatio=base*(h/6);
+    var stripFt=perimRatio*(1+(stroke/12));
+    var leds=Math.round(stripFt*density);
+    totalLeds+=leds; totalStrip+=stripFt;
+    var cell=document.createElement('div');
+    cell.className='letter-cell';
+    cell.innerHTML='<div class="letter-char">'+ch.toUpperCase()+'</div><div class="letter-leds"><strong>'+leds+'</strong> LEDs</div><div class="letter-leds" style="color:var(--text3)">'+stripFt.toFixed(2)+' ft</div>';
+    grid.appendChild(cell);
+  });
+  var visibleChars=chars.filter(function(c){return c!==' ';}).length;
+  var wattage=totalLeds*0.2;
+  state.totalLeds=totalLeds; state.totalStripFt=totalStrip;
+  document.getElementById('led-total-letters').textContent=visibleChars;
+  document.getElementById('led-total-leds').textContent=totalLeds.toLocaleString();
+  document.getElementById('led-total-strip').textContent=totalStrip.toFixed(2);
+  document.getElementById('led-watt').textContent=wattage.toFixed(1);
+  updateSummaryBar();
+}
+
+// ── RATE ──
+function fmtCur(n){
+  var c=document.getElementById('r-currency').value;
+  return c+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function calcRate(){
+  var gv=function(id){return parseFloat(document.getElementById(id).value)||0;};
+  document.getElementById('r-led-cost-val').textContent='₹'+gv('r-led-cost').toFixed(0);
+  document.getElementById('r-acrylic-val').textContent='₹'+gv('r-acrylic').toFixed(0);
+  document.getElementById('r-channel-val').textContent='₹'+gv('r-channel').toFixed(0);
+  document.getElementById('r-psu-val').textContent='₹'+gv('r-psu').toFixed(0);
+  document.getElementById('r-labour-val').textContent='₹'+gv('r-labour').toFixed(0);
+  document.getElementById('r-hours-val').textContent=gv('r-hours')+' h';
+  document.getElementById('r-install-val').textContent='₹'+gv('r-install').toFixed(0);
+  document.getElementById('r-overhead-val').textContent=gv('r-overhead')+'%';
+  document.getElementById('r-margin-val').textContent=gv('r-margin')+'%';
+  document.getElementById('r-tax-val').textContent=gv('r-tax')+'%';
+  state.currency=document.getElementById('r-currency').value;
+  var stripFt=state.totalStripFt||10;
+  var sqft=state.totalSqft||4;
+  var perimFt=state.totalPerimFt||8;
+  var qty=gv('r-sign-qty')||1;
+  var ledMat=stripFt*gv('r-led-cost');
+  var acrylicMat=sqft*gv('r-acrylic');
+  var channelMat=perimFt*gv('r-channel');
+  var psu=gv('r-psu');
+  var labour=gv('r-labour')*gv('r-hours');
+  var install=gv('r-install');
+  var subTotal=ledMat+acrylicMat+channelMat+psu+labour+install;
+  var overhead=subTotal*(gv('r-overhead')/100);
+  var costPrice=(subTotal+overhead)*qty;
+  var margin=gv('r-margin');
+  var sellPrice=margin>=100?costPrice*2:costPrice/(1-margin/100);
+  var profit=sellPrice-costPrice;
+  var tax=sellPrice*(gv('r-tax')/100);
+  var grandTotal=sellPrice+tax;
+  state.grandTotal=grandTotal;
+  var rows=[
+    ['LED Strip',stripFt.toFixed(2)+' ft','₹'+gv('r-led-cost')+'/ft',ledMat*qty,'tag-teal'],
+    ['Acrylic',sqft.toFixed(2)+' sqft','₹'+gv('r-acrylic')+'/sqft',acrylicMat*qty,'tag-amber'],
+    ['Al. Channel',perimFt.toFixed(2)+' ft','₹'+gv('r-channel')+'/ft',channelMat*qty,'tag-amber'],
+    ['Power Supply','1 unit','₹'+gv('r-psu'),psu*qty,'tag-coral'],
+    ['Labour',gv('r-hours')+' hrs','₹'+gv('r-labour')+'/hr',labour*qty,'tag-coral'],
+    ['Installation','1','₹'+gv('r-install'),install*qty,'tag-coral'],
+    ['Overhead ('+gv('r-overhead')+'%)','','',overhead*qty,'tag-teal'],
+  ];
+  var tbody=document.getElementById('rate-tbody');
+  tbody.innerHTML=rows.map(function(r,i){
+    return '<tr class="'+(i%2===0?'highlight':'')+'"><td><span class="tag '+r[4]+'">'+r[0]+'</span></td><td style="font-family:\'Courier New\',monospace;color:var(--text2)">'+r[1]+'</td><td style="font-family:\'Courier New\',monospace;color:var(--text2)">'+r[2]+'</td><td style="text-align:right;font-family:\'Courier New\',monospace">'+fmtCur(r[3])+'</td></tr>';
+  }).join('')+'<tr class="total-row"><td colspan="3">GRAND TOTAL (incl. '+gv('r-tax')+'% GST)</td><td style="text-align:right;font-family:\'Courier New\',monospace">'+fmtCur(grandTotal)+'</td></tr>';
+  document.getElementById('q-cost').textContent=fmtCur(costPrice);
+  document.getElementById('q-sell').textContent=fmtCur(sellPrice);
+  document.getElementById('q-profit').textContent=fmtCur(profit);
+  document.getElementById('q-total').textContent=fmtCur(grandTotal);
+  updateSummaryBar(grandTotal);
+}
+
+function updateSummaryBar(quoteTotal){
+  document.getElementById('sb-area').textContent=(state.totalSqft||0).toFixed(2)+' sqft';
+  document.getElementById('sb-perim').textContent=(state.totalPerimFt||0).toFixed(2)+' ft';
+  document.getElementById('sb-leds').textContent=(state.totalLeds||0).toLocaleString();
+  if(quoteTotal!==undefined){
+    document.getElementById('sb-quote').textContent=state.currency+Math.round(quoteTotal).toLocaleString('en-IN');
+  }
+}
+
+function autoFill(){
+  calcPerimeter(); calcLED(); calcRate();
+  document.getElementById('autofill-status').textContent='✓ Pulled — '+state.totalStripFt.toFixed(2)+' ft strip, '+state.totalSqft.toFixed(2)+' sqft, '+state.totalLeds+' LEDs';
+}
+
+function exportQuote(){
+  var gv=function(id){return parseFloat(document.getElementById(id).value)||0;};
+  var lines=['========================================',
+    '   SIGNAGE QUOTE — SignCalc Pro',
+    '========================================',
+    'Date: '+new Date().toLocaleDateString('en-IN'),
+    'Sign Text: '+(document.getElementById('led-text').value||'N/A'),
+    '',
+    'DIMENSIONS',
+    '  Perimeter (per sign) : '+state.perimFt.toFixed(2)+' ft',
+    '  Area (per sign)      : '+state.sqft.toFixed(2)+' sqft',
+    '  Quantity             : '+(document.getElementById('r-sign-qty').value||1),
+    '  Total Perimeter      : '+state.totalPerimFt.toFixed(2)+' ft',
+    '  Total Area           : '+state.totalSqft.toFixed(2)+' sqft',
+    '',
+    'LED DETAILS',
+    '  Total LEDs           : '+state.totalLeds,
+    '  LED Strip Length     : '+state.totalStripFt.toFixed(2)+' ft',
+    '  Est. Wattage         : '+(state.totalLeds*0.2).toFixed(1)+' W',
+    '',
+    'COST SUMMARY',
+    '  LED Strip            : '+fmtCur(state.totalStripFt*gv('r-led-cost')),
+    '  Acrylic              : '+fmtCur(state.totalSqft*gv('r-acrylic')),
+    '  Al. Channel          : '+fmtCur(state.totalPerimFt*gv('r-channel')),
+    '  Power Supply         : '+fmtCur(gv('r-psu')),
+    '  Labour               : '+fmtCur(gv('r-labour')*gv('r-hours')),
+    '  Installation         : '+fmtCur(gv('r-install')),
+    '  Grand Total (w/ GST) : '+fmtCur(state.grandTotal),
+    '',
+    '========================================',
+    'Generated by SignCalc Pro for CorelDRAW'
+  ].join('\n');
+  var blob=new Blob([lines],{type:'text/plain'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='SignCalc-Quote-'+new Date().toISOString().slice(0,10)+'.txt';
+  a.click();
+}
+
+function printQuote(){window.print();}
+
+// ── CORELDRAW BRIDGE ──
+// These functions call the VBA macro via window.external (CorelDRAW's COM bridge)
+function callVBA(funcName,args){
+  try{
+    if(typeof window.external!=='undefined'&&window.external!==null){
+      var result=window.external.Call(funcName,args||'');
+      return result;
+    } else {
+      // Dev mode: simulate
+      return 'SIMULATED:'+funcName;
+    }
+  } catch(e){
+    return 'ERROR:'+e.message;
+  }
+}
+
+function readFromCDR(){
+  var status=document.getElementById('cdr-read-status');
+  status.textContent='Reading selected objects...';
+  var result=callVBA('SignCalc_ReadSelected','');
+  if(result&&result.indexOf('SIMULATED')===0){
+    // Simulate for demo
+    document.getElementById('p-width').value=72;
+    document.getElementById('p-height').value=36;
+    document.getElementById('p-unit').value='in';
+    setShape('rect');
+    status.textContent='✓ Demo: Loaded 72 × 36 in object from CorelDRAW';
+  } else if(result&&result.indexOf('ERROR')===0){
+    status.style.color='var(--coral)';
+    status.textContent='⚠ Could not connect to CorelDRAW. Is the macro loaded?';
+  } else {
+    var parts=result.split('|');
+    if(parts.length>=2){
+      document.getElementById('p-width').value=parseFloat(parts[0]).toFixed(2);
+      document.getElementById('p-height').value=parseFloat(parts[1]).toFixed(2);
+      document.getElementById('p-unit').value='in';
+      setShape('rect');
+      status.textContent='✓ Loaded from CorelDRAW: '+parts[0]+' × '+parts[1]+' in';
+    }
+  }
+}
+
+function readAllObjects(){
+  var status=document.getElementById('cdr-read-status');
+  status.textContent='Reading all objects on page...';
+  var result=callVBA('SignCalc_ReadAll','');
+  if(result&&result.indexOf('SIMULATED')===0){
+    status.textContent='✓ Demo: Found 3 objects. Largest: 96 × 48 in loaded.';
+    document.getElementById('p-width').value=96;
+    document.getElementById('p-height').value=48;
+    document.getElementById('p-unit').value='in';
+    setShape('rect');
+    calcPerimeter();
+  } else {
+    status.textContent=result||'Done.';
+  }
+}
+
+function annotateCDR(type){
+  var status=document.getElementById('cdr-annotate-status');
+  var layer=document.getElementById('cdr-layer').value;
+  var fontSize=document.getElementById('cdr-font-size').value;
+  var labelMap={
+    perimeter:'Perimeter: '+state.totalPerimFt.toFixed(2)+' ft',
+    sqft:'Area: '+state.totalSqft.toFixed(2)+' sqft',
+    leds:'LEDs: '+state.totalLeds,
+    quote:'Quote: '+state.currency+Math.round(state.grandTotal).toLocaleString('en-IN')
+  };
+  var label=labelMap[type]||'';
+  var result=callVBA('SignCalc_Annotate',layer+'|'+fontSize+'|'+label);
+  if(result&&result.indexOf('SIMULATED')===0){
+    status.textContent='✓ Demo: Would add "'+label+'" on layer "'+layer+'"';
+  } else {
+    status.textContent=result?'✓ '+result:'Done.';
+  }
+}
+
+function generateReport(){
+  var area=document.getElementById('cdr-report-area');
+  area.style.display='block';
+  var result=callVBA('SignCalc_GenerateReport','');
+  if(result&&result.indexOf('SIMULATED')===0){
+    area.textContent=[
+      'SignCalc Pro — Page Report',
+      '==========================',
+      'Date: '+new Date().toLocaleDateString('en-IN'),
+      '',
+      'Object 1 (Rectangle):',
+      '  Width: 72 in | Height: 36 in',
+      '  Perimeter: 18.00 ft | Area: 18.00 sqft',
+      '  LEDs (60/ft): 1080 | Strip: 18.00 ft',
+      '',
+      'Object 2 (Circle):',
+      '  Diameter: 24 in',
+      '  Perimeter: 6.28 ft | Area: 3.14 sqft',
+      '  LEDs (60/ft): 377 | Strip: 6.28 ft',
+      '',
+      'TOTALS',
+      '  Total Perimeter: 24.28 ft',
+      '  Total Area: 21.14 sqft',
+      '  Total LEDs: 1457',
+    ].join('\n');
+  } else {
+    area.textContent=result||'No data returned.';
+  }
+}
+
+function exportCSV(){
+  var csv=['Object,Width (in),Height (in),Perimeter (ft),Area (sqft),LEDs,Strip (ft)',
+    'Sign 1,'+
+    (document.getElementById('p-width').value||0)+','+
+    (document.getElementById('p-height').value||0)+','+
+    state.totalPerimFt.toFixed(2)+','+
+    state.totalSqft.toFixed(2)+','+
+    state.totalLeds+','+
+    state.totalStripFt.toFixed(2)
+  ].join('\n');
+  var blob=new Blob([csv],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='SignCalc-Report-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// ── INIT ──
+calcPerimeter();
+calcLED();
+calcRate();
+</script>
+</body>
+</html>
